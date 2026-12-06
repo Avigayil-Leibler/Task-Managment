@@ -1,0 +1,54 @@
+[importlinter]
+root_package = app
+include_external_packages = False
+
+# 1. סדר השכבות: כל שכבה מייבאת רק מהשכבות שמתחתיה
+[importlinter:contract:layers]
+name = Layers: api > service > repository
+type = layers
+layers =
+    app.api
+    app.service
+    app.repository
+
+# 2. ה-API לא נוגע ישירות בנתונים ובמודלים של המסד
+[importlinter:contract:api-no-data-access]
+name = API must not import repository or models
+type = forbidden
+source_modules =
+    app.api
+forbidden_modules =
+    app.repository
+    app.models
+allow_indirect_imports = True
+
+# 3. ה-Repository לא מכיר את הסכמות של ה-API (גישה ב')
+[importlinter:contract:repository-no-schemas]
+name = Repository must not import schemas
+type = forbidden
+source_modules =
+    app.repository
+forbidden_modules =
+    app.schemas
+allow_indirect_imports = True
+
+# 4. schemas ו-models הם חומר גלם: לא מייבאים אף שכבה
+[importlinter:contract:data-definitions-are-leaf]
+name = Schemas and models must not import layers
+type = forbidden
+source_modules =
+    app.schemas
+    app.models
+forbidden_modules =
+    app.api
+    app.service
+    app.repository
+allow_indirect_imports = True
+
+# 5. schemas ו-models לא מכירים זה את זה
+[importlinter:contract:schemas-models-independent]
+name = Schemas and models are independent
+type = independence
+modules =
+    app.schemas
+    app.models
