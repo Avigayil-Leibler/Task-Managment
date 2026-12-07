@@ -7,7 +7,7 @@ from sqlalchemy import DateTime, Enum, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
-from .enums import UserRole
+from app.enums import UserRole
 
 if TYPE_CHECKING:
     from .project import Project

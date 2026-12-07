@@ -7,7 +7,7 @@ from sqlalchemy import Date, DateTime, Enum, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
-from .enums import TaskPriority, TaskStatus
+from app.enums import TaskPriority, TaskStatus
 
 if TYPE_CHECKING:
     from .user import User
