@@ -1,9 +1,11 @@
 from datetime import date, datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.enums import TaskPriority, TaskStatus
+
+from ._validators import reject_null
 
 
 class TaskBase(BaseModel):
@@ -26,6 +28,11 @@ class TaskUpdate(BaseModel):
     status: Optional[TaskStatus] = None
     due_date: Optional[date] = None
     assignee_id: Optional[int] = None
+
+    @field_validator("title", "priority", "status")
+    @classmethod
+    def _not_null(cls, v):
+        return reject_null(v)
 
 
 class TaskResponse(TaskBase):

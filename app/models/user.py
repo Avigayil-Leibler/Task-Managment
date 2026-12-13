@@ -23,7 +23,7 @@ class User(Base):
     # שומרים hash בלבד (למשל bcrypt) ולא סיסמה גלויה
     password_hash: Mapped[str] = mapped_column(String(255))
     full_name: Mapped[str] = mapped_column(String(100))
-    email: Mapped[Optional[str]] = mapped_column(String(120), unique=True)
+    email: Mapped[str] = mapped_column(String(120), unique=True)
     role: Mapped[UserRole] = mapped_column(Enum(UserRole), default=UserRole.VIEWER)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
