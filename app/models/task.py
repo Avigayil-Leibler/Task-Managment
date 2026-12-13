@@ -31,6 +31,7 @@ class Task(Base):
     status: Mapped[TaskStatus] = mapped_column(Enum(TaskStatus), default=TaskStatus.TODO)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     due_date: Mapped[Optional[date]] = mapped_column(Date)
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
     assignee_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"))
 
     project: Mapped["Project"] = relationship(back_populates="tasks")

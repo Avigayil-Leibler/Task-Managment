@@ -33,3 +33,4 @@ class TaskResponse(TaskBase):
     project_id: int
     assignee_id: Optional[int] = None
     created_at: datetime
+    completed_at: Optional[datetime] = None
