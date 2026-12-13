@@ -4,3 +4,4 @@ __pycache__/
 .env
 .idea/
 .import_linter_cache/
+check_db.py

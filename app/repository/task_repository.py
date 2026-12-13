@@ -1,0 +1,72 @@
+from datetime import date, datetime, time, timedelta
+from typing import List, Optional
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.enums import TaskPriority, TaskStatus
+from app.models import Task
+
+
+def get_by_id(db: Session, task_id: int) -> Optional[Task]:
+    return db.get(Task, task_id)
+
+
+def search(
+    db: Session,
+    title: Optional[str] = None,
+    status: Optional[TaskStatus] = None,
+    priority: Optional[TaskPriority] = None,
+    assignee_id: Optional[int] = None,
+    unassigned_only: bool = False,
+    project_id: Optional[int] = None,
+    due_from: Optional[date] = None,
+    due_to: Optional[date] = None,
+    completed_from: Optional[date] = None,
+    completed_to: Optional[date] = None,
+    skip: int = 0,
+    limit: int = 50,
+) -> List[Task]:
+    stmt = select(Task)
+    # every filter is optional: it is added only when a value was given
+    if title is not None:
+        stmt = stmt.where(Task.title.contains(title))  # partial match (LIKE)
+    if status is not None:
+        stmt = stmt.where(Task.status == status)
+    if priority is not None:
+        stmt = stmt.where(Task.priority == priority)
+    if assignee_id is not None:
+        stmt = stmt.where(Task.assignee_id == assignee_id)
+    # unassigned_only is a flag (bool), not a column: when True it means assignee_id IS NULL.
+    # NOTE: assignee_id and unassigned_only must not be sent together (the result would
+    # always be empty). The Service is responsible for blocking this combination.
+    if unassigned_only:
+        stmt = stmt.where(Task.assignee_id.is_(None))
+    if project_id is not None:
+        stmt = stmt.where(Task.project_id == project_id)
+    if due_from is not None:
+        stmt = stmt.where(Task.due_date >= due_from)
+    if due_to is not None:
+        stmt = stmt.where(Task.due_date <= due_to)
+    # completed_at is a DateTime (date and time), so the range is built from whole days:
+    # from the start of completed_from, up to but not including the day after completed_to
+    if completed_from is not None:
+        stmt = stmt.where(Task.completed_at >= datetime.combine(completed_from, time.min))
+    if completed_to is not None:
+        end = datetime.combine(completed_to + timedelta(days=1), time.min)
+        stmt = stmt.where(Task.completed_at < end)
+    # order_by is required when using offset (SQL Server fails without it)
+    stmt = stmt.order_by(Task.id).offset(skip).limit(limit)
+    return list(db.scalars(stmt).all())
+
+
+def add(db: Session, task: Task) -> Task:
+    db.add(task)
+    db.flush()        # gets the id from the database
+    db.refresh(task)  # loads server-generated values such as created_at
+    return task
+
+
+def delete(db: Session, task: Task) -> None:
+    db.delete(task)
+    db.flush()

@@ -1,3 +1,7 @@
 fastapi
-pydantic
+uvicorn
 import-linter
+sqlalchemy
+pyodbc
+pydantic-settings
+pydantic[email]
