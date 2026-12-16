@@ -5,3 +5,4 @@ sqlalchemy
 pyodbc
 pydantic-settings
 pydantic[email]
+bcrypt
