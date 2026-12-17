@@ -12,7 +12,6 @@ def to_model(data: TaskCreate) -> Task:
         title=data.title,
         description=data.description,
         priority=data.priority,
-        status=data.status,
         due_date=data.due_date,
         assignee_id=data.assignee_id,
     )

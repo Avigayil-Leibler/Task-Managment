@@ -12,7 +12,6 @@ class TaskBase(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     description: Optional[str] = None
     priority: TaskPriority = TaskPriority.MEDIUM
-    status: TaskStatus = TaskStatus.TODO
     due_date: Optional[date] = None
 
 
@@ -38,6 +37,7 @@ class TaskUpdate(BaseModel):
 class TaskResponse(TaskBase):
     id: int
     project_id: int
+    status: TaskStatus
     assignee_id: Optional[int] = None
     created_at: datetime
     completed_at: Optional[datetime] = None
