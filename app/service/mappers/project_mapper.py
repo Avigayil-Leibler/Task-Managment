@@ -6,11 +6,11 @@ from app.schemas import ProjectCreate, ProjectResponse, ProjectUpdate
 from ._common import apply_update
 
 
-def to_model(data: ProjectCreate) -> Project:
+def to_model(data: ProjectCreate, manager_id: int) -> Project:
     return Project(
         name=data.name,
         description=data.description,
-        manager_id=data.manager_id,
+        manager_id=manager_id,
     )
 
 
