@@ -25,8 +25,10 @@ class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
     role: Optional[UserRole] = None
     password: Optional[str] = Field(default=None, min_length=8, max_length=128)
+    # required together with password; checked by the Service, never stored
+    current_password: Optional[str] = None
 
-    @field_validator("username", "full_name", "email", "role", "password")
+    @field_validator("username", "full_name", "email", "role", "password", "current_password")
     @classmethod
     def _not_null(cls, v):
         return reject_null(v)

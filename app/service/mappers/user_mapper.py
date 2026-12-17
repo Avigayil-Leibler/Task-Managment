@@ -19,7 +19,7 @@ def to_model(data: UserCreate, password_hash: str) -> User:
 
 def apply_changes(user: User, data: UserUpdate) -> User:
     # סיסמה לא מועתקת כאן: אם נשלחה, הלוגיקה מצפינה ומעדכנת password_hash בנפרד.
-    return apply_update(user, data, exclude={"password"})
+    return apply_update(user, data, exclude={"password", "current_password"})
 
 
 def to_response(user: User) -> UserResponse:
