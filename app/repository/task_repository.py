@@ -1,7 +1,7 @@
 from datetime import date, datetime, time, timedelta
 from typing import List, Optional
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.enums import TaskPriority, TaskStatus
@@ -58,6 +58,35 @@ def search(
     # order_by is required when using offset (SQL Server fails without it)
     stmt = stmt.order_by(Task.id).offset(skip).limit(limit)
     return list(db.scalars(stmt).all())
+
+
+def claim(db: Session, task_id: int, user_id: int) -> bool:
+    """Atomically assigns an unassigned task. True only if THIS call got it."""
+    # The one deliberate "update" in the Repository: the check "still unassigned"
+    # and the write must happen in a single SQL statement, otherwise two
+    # developers could take the same task at the same moment.
+    stmt = (
+        update(Task)
+        .where(Task.id == task_id, Task.assignee_id.is_(None))
+        .values(assignee_id=user_id)
+    )
+    result = db.execute(stmt, execution_options={"synchronize_session": False})
+    return result.rowcount == 1
+
+
+def has_active_by_assignee(db: Session, user_id: int) -> bool:
+    # "active" = assigned to the user and not yet DONE (includes IN_REVIEW)
+    stmt = (
+        select(Task.id)
+        .where(Task.assignee_id == user_id, Task.status != TaskStatus.DONE)
+        .limit(1)
+    )
+    return db.scalars(stmt).first() is not None
+
+
+def exists_by_project(db: Session, project_id: int) -> bool:
+    stmt = select(Task.id).where(Task.project_id == project_id).limit(1)
+    return db.scalars(stmt).first() is not None
 
 
 def add(db: Session, task: Task) -> Task:
