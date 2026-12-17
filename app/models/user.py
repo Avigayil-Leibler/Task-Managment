@@ -27,6 +27,12 @@ class User(Base):
     role: Mapped[UserRole] = mapped_column(Enum(UserRole), default=UserRole.VIEWER)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
-    managed_projects: Mapped[List["Project"]] = relationship(back_populates="manager")
-    assigned_tasks: Mapped[List["Task"]] = relationship(back_populates="assignee")
-    comments: Mapped[List["Comment"]] = relationship(back_populates="author")
+    managed_projects: Mapped[List["Project"]] = relationship(
+        back_populates="manager", passive_deletes="all"
+    )
+    assigned_tasks: Mapped[List["Task"]] = relationship(
+        back_populates="assignee", passive_deletes="all"
+    )
+    comments: Mapped[List["Comment"]] = relationship(
+        back_populates="author", passive_deletes="all"
+    )
