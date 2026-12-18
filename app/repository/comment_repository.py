@@ -1,5 +1,6 @@
 from typing import List, Optional
 
+from sqlalchemy import delete as sql_delete
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -33,3 +34,10 @@ def add(db: Session, comment: Comment) -> Comment:
 def delete(db: Session, comment: Comment) -> None:
     db.delete(comment)
     db.flush()
+
+
+def delete_by_author(db: Session, user_id: int) -> None:
+    # used only when a user is deleted: everything they wrote goes with them
+    # sql_delete: this module already has its own function called delete
+    stmt = sql_delete(Comment).where(Comment.author_id == user_id)
+    db.execute(stmt, execution_options={"synchronize_session": False})

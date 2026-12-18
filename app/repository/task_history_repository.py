@@ -1,6 +1,6 @@
 from typing import List
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models import TaskHistory
@@ -27,4 +27,10 @@ def add(db: Session, entry: TaskHistory) -> TaskHistory:
     return entry
 
 
-# No delete on purpose: history rows are removed by the cascade when their task is deleted.
+def delete_by_user(db: Session, user_id: int) -> None:
+    # used only when a user is deleted: the rows recorded under their name go with them
+    stmt = delete(TaskHistory).where(TaskHistory.changed_by_id == user_id)
+    db.execute(stmt, execution_options={"synchronize_session": False})
+
+
+# No other delete on purpose: history rows are removed by the cascade when their task is deleted.

@@ -84,6 +84,17 @@ def has_active_by_assignee(db: Session, user_id: int) -> bool:
     return db.scalars(stmt).first() is not None
 
 
+def unassign_done_by_assignee(db: Session, user_id: int) -> None:
+    # used only when a user is deleted: their completed tasks stay DONE (with the same
+    # completed_at) but no longer point at the user
+    stmt = (
+        update(Task)
+        .where(Task.assignee_id == user_id, Task.status == TaskStatus.DONE)
+        .values(assignee_id=None)
+    )
+    db.execute(stmt, execution_options={"synchronize_session": False})
+
+
 def exists_by_project(db: Session, project_id: int) -> bool:
     stmt = select(Task.id).where(Task.project_id == project_id).limit(1)
     return db.scalars(stmt).first() is not None
