@@ -6,10 +6,10 @@ from app.schemas import CommentCreate, CommentResponse, CommentUpdate
 from ._common import apply_update
 
 
-def to_model(data: CommentCreate) -> Comment:
+def to_model(data: CommentCreate, task_id: int, author_id: int) -> Comment:
     return Comment(
-        task_id=data.task_id,
-        author_id=data.author_id,
+        task_id=task_id,
+        author_id=author_id,
         content=data.content,
     )
 

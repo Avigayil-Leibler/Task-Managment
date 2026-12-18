@@ -8,12 +8,12 @@ class CommentBase(BaseModel):
 
 
 class CommentCreate(CommentBase):
-    task_id: int
-    author_id: int
+    # task_id comes from the request path and author_id from the logged-in user
+    pass
 
 
-class CommentUpdate(BaseModel):
-    content: str = Field(min_length=1)
+class CommentUpdate(CommentBase):
+    pass
 
 
 class CommentResponse(CommentBase):
