@@ -3,6 +3,7 @@ from typing import List, Optional
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.enums import UserRole
 from app.models import User
 
 
@@ -18,6 +19,11 @@ def get_by_username(db: Session, username: str) -> Optional[User]:
 def get_by_email(db: Session, email: str) -> Optional[User]:
     stmt = select(User).where(User.email == email)
     return db.scalars(stmt).first()
+
+
+def exists_by_role(db: Session, role: UserRole) -> bool:
+    stmt = select(User.id).where(User.role == role).limit(1)
+    return db.scalars(stmt).first() is not None
 
 
 def list_all(db: Session, skip: int = 0, limit: int = 50) -> List[User]:
