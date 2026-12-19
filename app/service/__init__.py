@@ -1,5 +1,6 @@
 from . import (
     exceptions,
+    auth_service,
     user_service,
     project_service,
     task_service,
@@ -9,6 +10,7 @@ from . import (
 
 __all__ = [
     "exceptions",
+    "auth_service",
     "user_service",
     "project_service",
     "task_service",
