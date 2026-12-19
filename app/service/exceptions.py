@@ -18,5 +18,9 @@ class BusinessRuleError(ServiceError):
     """The request breaks a business rule (the API will return 400)."""
 
 
+class AuthenticationError(ServiceError):
+    """The caller is not logged in or the credentials are wrong (the API will return 401)."""
+
+
 class ForbiddenError(ServiceError):
     """The user may not do this (the API will return 403)."""
