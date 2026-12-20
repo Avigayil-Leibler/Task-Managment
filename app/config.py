@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Literal, Optional
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     # "lax": the cookie is not sent on requests started by another site (CSRF protection).
     # This assumes the web client and the API are served from the same site.
     cookie_samesite: Literal["lax", "strict"] = "lax"
+
+    # request and error logging
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    # a file to write the log to as well as the console, for example logs/app.log
+    log_file: Optional[str] = None
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 

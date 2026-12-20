@@ -5,3 +5,4 @@ __pycache__/
 .idea/
 .import_linter_cache/
 check_db.py
+logs/

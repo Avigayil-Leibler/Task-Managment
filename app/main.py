@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from app.api import auth, comments, health, projects, tasks, task_history, users
 from app.api.errors import register_error_handlers
 from app.database import engine
+from app.logging_config import setup_logging
 from app.models import Base
 
 
@@ -14,6 +15,8 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(engine)
     yield
 
+
+setup_logging()
 
 app = FastAPI(lifespan=lifespan)
 
