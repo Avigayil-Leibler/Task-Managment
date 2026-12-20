@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api import health
+from app.api.errors import register_error_handlers
 from app.database import engine
 from app.models import Base
 
@@ -15,5 +16,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+register_error_handlers(app)
 
 app.include_router(health.router)
