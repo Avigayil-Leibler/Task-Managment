@@ -1,6 +1,6 @@
 from typing import Optional
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import APIKeyCookie
 from sqlalchemy.orm import Session
 
@@ -17,13 +17,16 @@ cookie_scheme = APIKeyCookie(name=settings.cookie_name, auto_error=False)
 
 
 def get_current_user(
+    request: Request,
     token: Optional[str] = Depends(cookie_scheme),
     db: Session = Depends(get_db),
 ) -> UserResponse:
     if token is None:
         raise AuthenticationError("Not authenticated")
-    return auth_service.get_current_user(db, token)
-
+    user = auth_service.get_current_user(db, token)
+    # lets the request log (middleware) say who made the request
+    request.state.user_id = user.id
+    return user
 
 def require_roles(*roles: UserRole):
     """Coarse role check for a route; the Service checks rights on the resource itself."""
