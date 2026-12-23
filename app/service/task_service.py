@@ -180,7 +180,7 @@ def _change_assignee(
 def create_task(
     db: Session, data: TaskCreate, current_user: UserResponse
 ) -> TaskResponse:
-    project = project_repository.get_by_id(db, data.project_id)
+    project = project_repository.get_for_update(db, data.project_id)
     if project is None:
         raise NotFoundError("Project not found")
     _ensure_manages_project(project, current_user)
