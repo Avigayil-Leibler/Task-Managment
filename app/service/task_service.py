@@ -80,7 +80,7 @@ def _ensure_assignee(task: Task, current_user: UserResponse) -> None:
 
 
 def _validate_assignee(db: Session, user_id: int) -> None:
-    user = user_repository.get_by_id(db, user_id)
+    user = user_repository.get_for_update(db, user_id)
     if user is None:
         raise NotFoundError("Assignee not found")
     if user.role != UserRole.DEVELOPER:
