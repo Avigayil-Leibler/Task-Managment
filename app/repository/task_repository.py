@@ -12,6 +12,16 @@ def get_by_id(db: Session, task_id: int) -> Optional[Task]:
     return db.get(Task, task_id)
 
 
+def get_for_update(db: Session, task_id: int) -> Optional[Task]:
+    stmt = (
+        select(Task)
+        .where(Task.id == task_id)
+        .with_hint(Task, "WITH (UPDLOCK, ROWLOCK)", "mssql")
+        .execution_options(populate_existing=True)
+    )
+    return db.scalars(stmt).first()
+
+
 def search(
     db: Session,
     title: Optional[str] = None,
