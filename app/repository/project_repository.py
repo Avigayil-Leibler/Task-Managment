@@ -10,6 +10,16 @@ def get_by_id(db: Session, project_id: int) -> Optional[Project]:
     return db.get(Project, project_id)
 
 
+def get_for_update(db: Session, project_id: int) -> Optional[Project]:
+    stmt = (
+        select(Project)
+        .where(Project.id == project_id)
+        .with_hint(Project, "WITH (UPDLOCK, ROWLOCK)", "mssql")
+        .execution_options(populate_existing=True)
+    )
+    return db.scalars(stmt).first()
+
+
 def list_all(db: Session, skip: int = 0, limit: int = 50) -> List[Project]:
     stmt = select(Project).order_by(Project.id).offset(skip).limit(limit)
     return list(db.scalars(stmt).all())
