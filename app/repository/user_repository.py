@@ -11,6 +11,16 @@ def get_by_id(db: Session, user_id: int) -> Optional[User]:
     return db.get(User, user_id)
 
 
+def get_for_update(db: Session, user_id: int) -> Optional[User]:
+    stmt = (
+        select(User)
+        .where(User.id == user_id)
+        .with_hint(User, "WITH (UPDLOCK, ROWLOCK)", "mssql")
+        .execution_options(populate_existing=True)
+    )
+    return db.scalars(stmt).first()
+
+
 def get_by_username(db: Session, username: str) -> Optional[User]:
     stmt = select(User).where(User.username == username)
     return db.scalars(stmt).first()
