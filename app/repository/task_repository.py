@@ -30,7 +30,13 @@ def search(
     stmt = select(Task)
     # every filter is optional: it is added only when a value was given
     if title is not None:
-        stmt = stmt.where(Task.title.contains(title))  # partial match (LIKE)
+        escaped = (
+            title.replace("/", "//")
+            .replace("%", "/%")
+            .replace("_", "/_")
+            .replace("[", "/[")
+        )
+        stmt = stmt.where(Task.title.like(f"%{escaped}%", escape="/"))
     if status is not None:
         stmt = stmt.where(Task.status == status)
     if priority is not None:
