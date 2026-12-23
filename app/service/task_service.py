@@ -53,6 +53,13 @@ def _get_or_404(db: Session, task_id: int) -> Task:
     return task
 
 
+def _lock_or_404(db: Session, task_id: int) -> Task:
+    task = task_repository.get_for_update(db, task_id)
+    if task is None:
+        raise NotFoundError("Task not found")
+    return task
+
+
 def _ensure_manages_project(project: Project, current_user: UserResponse) -> None:
     # 403 and not 404: every role can see every project and task,
     # so there is nothing to hide, the action itself is what is not allowed.
@@ -194,7 +201,7 @@ def create_task(
 def update_task(
     db: Session, task_id: int, data: TaskUpdate, current_user: UserResponse
 ) -> TaskResponse:
-    task = _get_or_404(db, task_id)
+    task = _lock_or_404(db, task_id)
     _ensure_manages(db, task, current_user)
     changes = data.model_dump(exclude_unset=True)
 
@@ -228,7 +235,7 @@ def update_task(
 def approve_task(
     db: Session, task_id: int, current_user: UserResponse
 ) -> TaskResponse:
-    task = _get_or_404(db, task_id)
+    task = _lock_or_404(db, task_id)
     _ensure_manages(db, task, current_user)
     if task.status != TaskStatus.IN_REVIEW:
         raise BusinessRuleError("Only a task waiting for review can be approved")
@@ -240,7 +247,7 @@ def approve_task(
 def return_for_fixing(
     db: Session, task_id: int, current_user: UserResponse
 ) -> TaskResponse:
-    task = _get_or_404(db, task_id)
+    task = _lock_or_404(db, task_id)
     _ensure_manages(db, task, current_user)
     if task.status != TaskStatus.IN_REVIEW:
         raise BusinessRuleError("Only a task waiting for review can be returned")
@@ -250,7 +257,7 @@ def return_for_fixing(
 
 
 def delete_task(db: Session, task_id: int, current_user: UserResponse) -> None:
-    task = _get_or_404(db, task_id)
+    task = _lock_or_404(db, task_id)
     _ensure_manages(db, task, current_user)
     if task.status == TaskStatus.DONE:
         # an approved task is a record of finished work and must stay
@@ -264,7 +271,7 @@ def delete_task(db: Session, task_id: int, current_user: UserResponse) -> None:
 # ------------------------------------------------------------------ developer
 
 def take_task(db: Session, task_id: int, current_user: UserResponse) -> TaskResponse:
-    task = _get_or_404(db, task_id)
+    task = _lock_or_404(db, task_id)
     if task.assignee_id is not None:
         raise ConflictError("This task is already taken")
     if task.status == TaskStatus.DONE:
@@ -286,7 +293,7 @@ def release_task(
     db: Session, task_id: int, current_user: UserResponse
 ) -> TaskResponse:
     # the responsible developer gives the task back: no assignee, status TODO
-    task = _get_or_404(db, task_id)
+    task = _lock_or_404(db, task_id)
     _ensure_assignee(task, current_user)
     if task.status != TaskStatus.IN_PROGRESS:
         raise BusinessRuleError("Only a task in progress can be returned")
@@ -299,7 +306,7 @@ def submit_for_review(
     db: Session, task_id: int, current_user: UserResponse
 ) -> TaskResponse:
     # "marked as completed" by the developer means: waiting for the admin's approval
-    task = _get_or_404(db, task_id)
+    task = _lock_or_404(db, task_id)
     _ensure_assignee(task, current_user)
     if task.status != TaskStatus.IN_PROGRESS:
         raise BusinessRuleError("Only a task in progress can be submitted for review")
