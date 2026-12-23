@@ -278,6 +278,9 @@ def take_task(db: Session, task_id: int, current_user: UserResponse) -> TaskResp
         # an unassigned completed task is not "open": taking it would reopen it
         raise BusinessRuleError("A completed task cannot be taken")
 
+    # lock the developer's row and re-check the role before assigning
+    _validate_assignee(db, current_user.id)
+
     # Atomic: only one of two simultaneous requests can win (see task_repository.claim).
     if not task_repository.claim(db, task.id, current_user.id):
         raise ConflictError("This task was just taken by someone else")
