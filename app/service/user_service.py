@@ -33,6 +33,13 @@ def _get_or_404(db: Session, user_id: int) -> User:
     return user
 
 
+def _lock_or_404(db: Session, user_id: int) -> User:
+    user = user_repository.get_for_update(db, user_id)
+    if user is None:
+        raise NotFoundError("User not found")
+    return user
+
+
 def _ensure_can_access(user_id: int, current_user: UserResponse) -> None:
     # Resource-level permission: an admin may reach any user,
     # everyone else may reach only their own record.
@@ -82,7 +89,7 @@ def list_users(db: Session, skip: int = 0, limit: int = 50) -> List[UserResponse
 def delete_user(
     db: Session, user_id: int, current_user: UserResponse
 ) -> None:
-    user = _get_or_404(db, user_id)
+    user = _lock_or_404(db, user_id)
     if user.id == current_user.id:
         raise BusinessRuleError("You cannot delete yourself")
     if project_repository.list_by_manager(db, user.id, limit=1):
@@ -119,7 +126,7 @@ def update_user(
     db: Session, user_id: int, data: UserUpdate, current_user: UserResponse
 ) -> UserResponse:
     _ensure_can_access(user_id, current_user)
-    user = _get_or_404(db, user_id)
+    user = _lock_or_404(db, user_id)
     is_admin = current_user.role == UserRole.ADMIN
     changes = data.model_dump(exclude_unset=True)
 
