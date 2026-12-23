@@ -65,7 +65,9 @@ def update_project(
 def delete_project(
     db: Session, project_id: int, current_user: UserResponse
 ) -> None:
-    project = _get_or_404(db, project_id)
+    project = project_repository.get_for_update(db, project_id)
+    if project is None:
+        raise NotFoundError("Project not found")
     if project.manager_id != current_user.id:
         raise ForbiddenError("Only the project's manager can delete it")
     # The database cascades a project delete to its tasks, so the rule "a project
