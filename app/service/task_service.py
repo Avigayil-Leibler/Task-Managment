@@ -3,8 +3,10 @@ Status flow (a status changes ONLY through these actions):
     TODO         -> IN_PROGRESS   developer takes an open task, or an admin assigns it
     IN_PROGRESS  -> IN_REVIEW     the responsible developer submits it for approval
     IN_REVIEW    -> DONE          the project's admin approves (completed_at is set)
-    IN_REVIEW    -> IN_PROGRESS   the project's admin returns it for fixing
+    IN_REVIEW    -> RETURNED      the project's admin returns it for fixing
+    RETURNED     -> IN_REVIEW     the responsible developer submits it again
     IN_PROGRESS  -> TODO          the responsible developer returns it (no assignee)
+    RETURNED     -> TODO          the responsible developer returns it (no assignee)
 
 Invariant: a task with no assignee is TODO; a task with an assignee is never TODO.
 The one exception: an admin may unassign a completed task, and it stays DONE.
@@ -251,7 +253,7 @@ def return_for_fixing(
     _ensure_manages(db, task, current_user)
     if task.status != TaskStatus.IN_REVIEW:
         raise BusinessRuleError("Only a task waiting for review can be returned")
-    _set_status(db, task, TaskStatus.IN_PROGRESS, current_user.id)
+    _set_status(db, task, TaskStatus.RETURNED, current_user.id)
     db.commit()
     return task_mapper.to_response(task)
 
@@ -298,7 +300,7 @@ def release_task(
     # the responsible developer gives the task back: no assignee, status TODO
     task = _lock_or_404(db, task_id)
     _ensure_assignee(task, current_user)
-    if task.status != TaskStatus.IN_PROGRESS:
+    if task.status not in (TaskStatus.IN_PROGRESS, TaskStatus.RETURNED):
         raise BusinessRuleError("Only a task in progress can be returned")
     _change_assignee(db, task, None, current_user.id)
     db.commit()
@@ -311,7 +313,7 @@ def submit_for_review(
     # "marked as completed" by the developer means: waiting for the admin's approval
     task = _lock_or_404(db, task_id)
     _ensure_assignee(task, current_user)
-    if task.status != TaskStatus.IN_PROGRESS:
+    if task.status not in (TaskStatus.IN_PROGRESS, TaskStatus.RETURNED):
         raise BusinessRuleError("Only a task in progress can be submitted for review")
     _set_status(db, task, TaskStatus.IN_REVIEW, current_user.id)
     db.commit()

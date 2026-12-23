@@ -71,8 +71,10 @@ def test_take_fails_when_the_user_is_no_longer_a_developer(db, repos):
     [
         (task_service.submit_for_review, DEVELOPER, TaskStatus.IN_PROGRESS, TaskStatus.IN_REVIEW),
         (task_service.approve_task, MANAGER, TaskStatus.IN_REVIEW, TaskStatus.DONE),
-        (task_service.return_for_fixing, MANAGER, TaskStatus.IN_REVIEW, TaskStatus.IN_PROGRESS),
+        (task_service.return_for_fixing, MANAGER, TaskStatus.IN_REVIEW, TaskStatus.RETURNED),
         (task_service.release_task, DEVELOPER, TaskStatus.IN_PROGRESS, TaskStatus.TODO),
+        (task_service.submit_for_review, DEVELOPER, TaskStatus.RETURNED, TaskStatus.IN_REVIEW),
+        (task_service.release_task, DEVELOPER, TaskStatus.RETURNED, TaskStatus.TODO),
     ],
 )
 def test_allowed_transition(db, repos, action, actor, before, after):
