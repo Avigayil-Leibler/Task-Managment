@@ -15,7 +15,7 @@ async def lifespan(app: FastAPI):
     # runs once when the server starts: creates missing tables only
     Base.metadata.create_all(engine)
     yield
-
+a new sentence 
 setup_logging()
 
 app = FastAPI(lifespan=lifespan)
