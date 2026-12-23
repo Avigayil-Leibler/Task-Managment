@@ -16,7 +16,6 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(engine)
     yield
 
-bug for learning branches 
 setup_logging()
 
 app = FastAPI(lifespan=lifespan)
