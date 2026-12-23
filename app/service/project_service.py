@@ -51,7 +51,7 @@ def update_project(
     # and must be an admin.
     new_manager_id = data.model_dump(exclude_unset=True).get("manager_id")
     if new_manager_id is not None and new_manager_id != project.manager_id:
-        new_manager = user_repository.get_by_id(db, new_manager_id)
+        new_manager = user_repository.get_for_update(db, new_manager_id)
         if new_manager is None:
             raise NotFoundError("New manager not found")
         if new_manager.role != UserRole.ADMIN:
