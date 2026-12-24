@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     # This assumes the web client and the API are served from the same site.
     cookie_samesite: Literal["lax", "strict"] = "lax"
 
+    # addresses of web clients that may call the API saved in the environment
+    client_origins: list[str] = ["http://localhost:5500"]
+
     # request and error logging
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     # a file to write the log to as well as the console, for example logs/app.log

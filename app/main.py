@@ -8,6 +8,9 @@ from app.api.middleware import register_request_logging
 from app.database import engine
 from app.logging_config import setup_logging
 from app.models import Base
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.config import settings
 
 
 @asynccontextmanager
@@ -23,6 +26,14 @@ app = FastAPI(lifespan=lifespan)
 
 register_error_handlers(app)
 register_request_logging(app)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.client_origins,
+    allow_credentials=True,  # the login cookie
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(health.router)
 app.include_router(auth.router)
