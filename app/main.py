@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import auth, comments, health, projects, tasks, task_history, users
+from app.api import auth, comments, health, projects, tasks, task_history, users, stats
 from app.api.errors import register_error_handlers
 from app.api.middleware import register_request_logging
 from app.database import engine
@@ -42,3 +42,4 @@ app.include_router(projects.router)
 app.include_router(tasks.router)
 app.include_router(comments.router)
 app.include_router(task_history.router)
+app.include_router(stats.router)
